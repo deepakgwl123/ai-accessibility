@@ -5,8 +5,11 @@ import { mapLighthouse } from './mapLighthouse.js';
 const TIMEOUT_MS = 70000;
 
 export async function runLighthouse(url) {
+  const inContainer = process.env.CHROME_NO_SANDBOX === '1'
+    || process.env.RAILWAY_ENVIRONMENT
+    || process.env.PLAYWRIGHT_BROWSERS_PATH;
   const chromeFlags = ['--headless=new', '--disable-dev-shm-usage'];
-  if (process.env.CHROME_NO_SANDBOX === '1') {
+  if (inContainer) {
     chromeFlags.push('--no-sandbox', '--disable-setuid-sandbox');
   }
 

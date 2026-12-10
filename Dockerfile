@@ -16,7 +16,9 @@ COPY server/package.json server/package-lock.json ./server/
 # Client needs Vite (devDependency) to build — do NOT set NODE_ENV=production yet,
 # or npm skips Vite and `npm run build` fails with "vite: not found".
 RUN npm install --prefix client \
-  && npm install --omit=dev --prefix server
+  && npm install --omit=dev --prefix server \
+  # Keep browser binaries in sync with the installed Playwright package version.
+  && cd server && npx playwright install chromium
 
 # App source
 COPY client ./client

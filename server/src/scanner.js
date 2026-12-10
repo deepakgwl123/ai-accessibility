@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { chromium } from 'playwright';
 import { runKeyboardChecks } from './keyboardChecks.js';
@@ -148,17 +149,29 @@ async function gotoWithRetry(page, targetUrl) {
 }
 
 async function launchBrowser() {
+  const inContainer = process.env.CHROME_NO_SANDBOX === '1'
+    || process.env.RAILWAY_ENVIRONMENT
+    || fs.existsSync('/.dockerenv');
   const baseArgs = ['--disable-dev-shm-usage'];
-  if (process.env.CHROME_NO_SANDBOX === '1') {
+  if (inContainer) {
     baseArgs.push('--no-sandbox', '--disable-setuid-sandbox');
   }
 
-  const attempts = [
-    { headless: true, channel: 'chrome', args: baseArgs },
-    { headless: true, args: baseArgs },
-  ];
-  const failures = [];
+  const attempts = [];
+  if (process.env.CHROME_PATH && fs.existsSync(process.env.CHROME_PATH)) {
+    attempts.push({
+      headless: true,
+      executablePath: process.env.CHROME_PATH,
+      args: baseArgs,
+    });
+  }
+  // Prefer Playwright-bundled Chromium in containers (channel "chrome" needs Google Chrome).
+  attempts.push({ headless: true, args: baseArgs });
+  if (!inContainer) {
+    attempts.push({ headless: true, channel: 'chrome', args: baseArgs });
+  }
 
+  const failures = [];
   for (const options of attempts) {
     try {
       return await chromium.launch(options);

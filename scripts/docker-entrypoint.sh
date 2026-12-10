@@ -5,7 +5,13 @@ mkdir -p "$(dirname "${SCAN_DB_PATH:-/data/scans.db}")"
 
 # Point Lighthouse / chrome-launcher at Playwright Chromium inside the image.
 if [[ -z "${CHROME_PATH:-}" ]]; then
-  CHROME_CANDIDATE="$(find /ms-playwright -type f -path '*/chrome-linux/chrome' 2>/dev/null | head -n 1 || true)"
+  CHROME_CANDIDATE="$(
+    find /ms-playwright -type f \( \
+      -path '*/chrome-linux/chrome' -o \
+      -path '*/chrome-linux/headless_shell' -o \
+      -path '*/chrome-headless-shell-linux*/chrome-headless-shell' \
+    \) 2>/dev/null | head -n 1 || true
+  )"
   if [[ -n "${CHROME_CANDIDATE}" ]]; then
     export CHROME_PATH="${CHROME_CANDIDATE}"
   fi
