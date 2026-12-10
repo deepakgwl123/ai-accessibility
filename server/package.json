@@ -1,0 +1,23 @@
+{
+  "name": "accessibility-audit-server",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --disable-warning=ExperimentalWarning src/index.js",
+    "start": "node --disable-warning=ExperimentalWarning src/index.js",
+    "test": "node --test --disable-warning=ExperimentalWarning 'src/**/*.test.js'",
+    "test:e2e": "SCAN_ALLOW_PRIVATE=1 SCAN_DISABLE_WORKER=0 node --test --test-timeout=200000 --disable-warning=ExperimentalWarning src/fixture.scan.e2e.js"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "^4.11.0",
+    "chrome-launcher": "^1.2.3",
+    "cors": "^2.8.5",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "lighthouse": "^13.7.0",
+    "pa11y": "^10.0.0",
+    "pdfkit": "^0.21.0",
+    "playwright": "^1.56.1"
+  }
+}
