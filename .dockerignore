@@ -1,0 +1,16 @@
+**/node_modules
+**/dist
+**/.git
+**/.cursor
+**/agent-transcripts
+**/terminals
+server/data
+**/*.db
+**/*.db-shm
+**/*.db-wal
+docs/node_modules
+**/.DS_Store
+**/*.md
+!README.md
+Dockerfile
+.dockerignore

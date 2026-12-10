@@ -326,7 +326,13 @@ function normalizeReportPhase(value) {
 }
 
 function absoluteShareUrl(req, path) {
-  const configured = String(process.env.SHARE_BASE_URL || process.env.PUBLIC_APP_URL || '')
+  const railwayDomain = String(process.env.RAILWAY_PUBLIC_DOMAIN || '').trim();
+  const railwayUrl = railwayDomain
+    ? `https://${railwayDomain.replace(/^https?:\/\//i, '')}`
+    : '';
+  const configured = String(
+    process.env.SHARE_BASE_URL || process.env.PUBLIC_APP_URL || railwayUrl || '',
+  )
     .trim()
     .replace(/\/$/, '');
   if (configured) return `${configured}${path}`;

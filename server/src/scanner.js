@@ -148,9 +148,14 @@ async function gotoWithRetry(page, targetUrl) {
 }
 
 async function launchBrowser() {
+  const baseArgs = ['--disable-dev-shm-usage'];
+  if (process.env.CHROME_NO_SANDBOX === '1') {
+    baseArgs.push('--no-sandbox', '--disable-setuid-sandbox');
+  }
+
   const attempts = [
-    { headless: true, channel: 'chrome', args: ['--disable-dev-shm-usage'] },
-    { headless: true, args: ['--disable-dev-shm-usage'] },
+    { headless: true, channel: 'chrome', args: baseArgs },
+    { headless: true, args: baseArgs },
   ];
   const failures = [];
 

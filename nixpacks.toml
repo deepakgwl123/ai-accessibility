@@ -1,0 +1,17 @@
+# Fallback if someone switches Railway builder away from Dockerfile.
+# Prefer Dockerfile (Playwright/Chromium). See railway.toml.
+[phases.setup]
+nixPkgs = ["nodejs_22", "chromium"]
+
+[phases.install]
+cmds = [
+  "npm install --prefix client",
+  "npm install --prefix server",
+  "cd server && npx playwright install chromium",
+]
+
+[phases.build]
+cmds = ["npm run build --prefix client"]
+
+[start]
+cmd = "node --disable-warning=ExperimentalWarning server/src/index.js"

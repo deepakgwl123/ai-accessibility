@@ -5,9 +5,14 @@ import { mapLighthouse } from './mapLighthouse.js';
 const TIMEOUT_MS = 70000;
 
 export async function runLighthouse(url) {
+  const chromeFlags = ['--headless=new', '--disable-dev-shm-usage'];
+  if (process.env.CHROME_NO_SANDBOX === '1') {
+    chromeFlags.push('--no-sandbox', '--disable-setuid-sandbox');
+  }
+
   const chrome = await launch({
     chromePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
-    chromeFlags: ['--headless=new', '--disable-dev-shm-usage'],
+    chromeFlags,
   });
 
   const pending = lighthouse(url, {
