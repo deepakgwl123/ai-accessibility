@@ -3,8 +3,7 @@ FROM mcr.microsoft.com/playwright:v1.56.1-jammy
 
 WORKDIR /app
 
-ENV NODE_ENV=production \
-    PORT=4010 \
+ENV PORT=4010 \
     SCAN_DB_PATH=/data/scans.db \
     PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
     CHROME_NO_SANDBOX=1
@@ -14,7 +13,8 @@ COPY package.json package-lock.json* ./
 COPY client/package.json client/package-lock.json ./client/
 COPY server/package.json server/package-lock.json ./server/
 
-# Client needs Vite (devDependency) to build; server runs without its own build step.
+# Client needs Vite (devDependency) to build — do NOT set NODE_ENV=production yet,
+# or npm skips Vite and `npm run build` fails with "vite: not found".
 RUN npm install --prefix client \
   && npm install --omit=dev --prefix server
 
@@ -26,6 +26,8 @@ COPY server ./server
 RUN npm run build --prefix client \
   && npm prune --omit=dev --prefix client \
   && mkdir -p /data
+
+ENV NODE_ENV=production
 
 COPY scripts/docker-entrypoint.sh /docker-entrypoint.sh
 RUN chmod +x /docker-entrypoint.sh
